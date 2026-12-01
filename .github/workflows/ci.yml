@@ -1,0 +1,62 @@
+name: CI
+
+# Runs on every push and PR: format check, vet, tests on amd64, tests on
+# windows/386 (WOW64 on the runner executes 32-bit test binaries — this is
+# what exercises the per-arch Win32 INPUT layout table in internal/win),
+# build checks for windows/386 and linux, and a compile-only check of the
+# linux test binary (go test -c compiles for the target GOOS without
+# running; it type-checks the ErrUnsupported refusal path that has no
+# runner on a windows-only CI).
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+        shell: bash
+
+      - name: vet
+        run: go vet ./...
+
+      - name: test (amd64)
+        run: go test ./...
+
+      - name: test (windows/386 via WOW64)
+        run: go test ./...
+        env:
+          GOARCH: "386"
+
+      - name: build check (windows/386)
+        run: go build ./...
+        env:
+          GOARCH: "386"
+
+      - name: build check (linux)
+        run: go build ./...
+        env:
+          GOOS: "linux"
+
+      # go test -c compiles the target test binary without executing it:
+      # the linux ErrUnsupported refusal path (injector_other.go) is
+      # compile-verified because no linux runner exists here. Do NOT replace
+      # this with GOOS=linux go test ./... — cross-compiled test binaries
+      # cannot execute on this runner.
+      - name: compile check (linux test binary, no execution)
+        run: go test -c -o /dev/null .
+        shell: bash
+        env:
+          GOOS: "linux"
