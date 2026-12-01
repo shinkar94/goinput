@@ -54,4 +54,4 @@ without an error.
 
 ## Status
 
-Source is on GitHub (`main`); no release tag yet — `go get github.com/shinkar94/goinput` resolves after v0.1.0 is tagged.
+v0.1.0 — released, available via the module proxy (`go get github.com/shinkar94/goinput@v0.1.0`).
