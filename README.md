@@ -54,4 +54,4 @@ without an error.
 
 ## Status
 
-Unreleased, working tree only, not pushed.
+Source is on GitHub (`main`); no release tag yet — `go get github.com/shinkar94/goinput` resolves after v0.1.0 is tagged.
